@@ -1,26 +1,566 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* ───────── Design tokens ───────── */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-anton), "Bebas Neue", "Arial Narrow", Impact, sans-serif;
+  --font-body: var(--font-jakarta), ui-sans-serif, "Segoe UI", sans-serif;
+  --font-serif: var(--font-instrument), Georgia, serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@theme static {
+  --color-ink: #0b0a14;
+  --color-panel: #12101f;
+  --color-panel-2: #1a1730;
+  --color-panel-3: #221e3b;
+  --color-yellow: #fff000;
+  --color-yellow-deep: #f2d200;
+  --color-red: #e8212e;
+  --color-red-deep: #b5121e;
+  --color-mute: #8f8aa8;
+  --color-soft: #d8d4e4;
+  --color-copy: #cfcbdd;
+  --color-santa-copy: #ffe3e5;
+
+  --breakpoint-xs: 30rem; /* 480px */
+
+  --ease-brand: cubic-bezier(0.2, 0.75, 0.2, 1);
+
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 2px 4px rgba(0, 0, 0, 0.3),
+    0 16px 32px rgba(0, 0, 0, 0.35), 0 48px 96px -16px rgba(0, 0, 0, 0.6);
+  --shadow-tile: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+    0 8px 24px -8px rgba(0, 0, 0, 0.6);
+
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-twinkle: twinkle 2.4s ease-in-out infinite;
+}
+
+/* ───────── Base ───────── */
+@layer base {
+  html {
+    background: var(--color-ink);
+  }
+  body {
+    min-height: 100vh;
+    color: var(--color-soft);
+    font-family: var(--font-jakarta), ui-sans-serif, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+    background:
+      radial-gradient(120% 70% at 50% -10%, #2b2150 0%, rgba(43, 33, 80, 0) 60%),
+      radial-gradient(60% 40% at 100% 70%, rgba(232, 33, 46, 0.14), rgba(232, 33, 46, 0) 70%),
+      radial-gradient(50% 35% at 0% 40%, rgba(255, 240, 0, 0.06), rgba(255, 240, 0, 0) 70%),
+      radial-gradient(140% 100% at 50% 30%, #171430 0%, #12101f 45%, #0b0a14 100%);
+    background-attachment: fixed;
+  }
+  /* fixed film grain — never on scrolling layers */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.11;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ───────── Surfaces (multi-layer backgrounds & shadows) ───────── */
+@utility bg-card-stage {
+  background:
+    radial-gradient(90% 50% at 50% 0%, rgba(255, 240, 0, 0.07), rgba(255, 240, 0, 0) 70%),
+    linear-gradient(180deg, #1b1733 0%, var(--color-panel) 38%, #100e1c 100%);
+}
+@utility bg-card-rest {
+  background: linear-gradient(180deg, var(--color-panel) 0%, #141127 50%, #100e1c 100%);
+}
+@utility bg-topbar {
+  background: linear-gradient(180deg, #fff64d 0%, var(--color-yellow) 45%, #f5df00 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -1px 0 rgba(120, 90, 0, 0.25);
+}
+@utility bg-footbar {
+  background: linear-gradient(180deg, #fff64d, var(--color-yellow) 50%, #f2da00);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+@utility tile {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015));
+  border-radius: 16px;
+  box-shadow: var(--shadow-tile);
+}
+@utility pill-red {
+  background: linear-gradient(180deg, #ff4552 0%, var(--color-red) 50%, #ce1724 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -2px 6px rgba(120, 0, 10, 0.35),
+    0 8px 24px -6px rgba(232, 33, 46, 0.65), 0 0 0 6px rgba(232, 33, 46, 0.1);
+}
+@utility bg-budget {
+  background: linear-gradient(180deg, #fff85c, var(--color-yellow) 50%, #ebd400);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), inset 0 -2px 0 rgba(150, 110, 0, 0.3),
+    0 8px 20px -6px rgba(60, 0, 0, 0.6);
+}
+@utility bg-icon-orb {
+  background: radial-gradient(circle at 50% 30%, rgba(255, 240, 0, 0.16), rgba(255, 240, 0, 0.03) 70%);
+  box-shadow: inset 0 0 0 1px rgba(255, 240, 0, 0.22), 0 0 18px -4px rgba(255, 240, 0, 0.35);
+}
+
+/* glow text shadows */
+@utility glow-yellow-sm {
+  text-shadow: 0 0 12px rgba(255, 240, 0, 0.45);
+}
+@utility glow-yellow-soft {
+  text-shadow: 0 0 24px rgba(255, 240, 0, 0.25);
+}
+@utility glow-yellow-admit {
+  text-shadow: 0 0 12px rgba(255, 240, 0, 0.4);
+}
+@utility glow-red {
+  text-shadow: 0 0 16px rgba(232, 33, 46, 0.5);
+}
+
+/* ───────── Effects that need pseudo-elements or masks ───────── */
+@layer components {
+  /* travelling light across the foil */
+  .glint::before {
+    content: "";
+    position: absolute;
+    top: -20%;
+    bottom: -20%;
+    left: -60%;
+    width: 45%;
+    background: linear-gradient(
+      100deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0) 30%,
+      rgba(255, 255, 240, 0.55) 50%,
+      rgba(255, 255, 255, 0) 70%
+    );
+    mix-blend-mode: soft-light;
+    transform: translateX(0) skewX(-12deg);
+    animation: glint 5.5s var(--ease-brand) 1.2s infinite;
+  }
+
+  /* fairy-light strand */
+  .lights {
+    text-shadow: 0 0 4px rgba(255, 240, 0, 0.9), 0 0 12px rgba(255, 240, 0, 0.55);
+    background: linear-gradient(180deg, #1e1a38, #15122a);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+  }
+  .lights::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+  }
+  .lights i {
+    position: relative;
+    color: var(--color-red);
+    font-style: normal;
+    text-shadow: 0 0 4px rgba(255, 60, 70, 0.95), 0 0 14px rgba(232, 33, 46, 0.7);
+    animation: twinkle 2.4s ease-in-out infinite;
+  }
+  .lights i:nth-of-type(3n) {
+    animation-delay: -0.8s;
+  }
+  .lights i:nth-of-type(3n + 1) {
+    animation-delay: -1.6s;
+  }
+
+  /* logo drop-shadow and the sheen that sweeps across it */
+  .logo {
+    filter: drop-shadow(0 0 18px rgba(255, 240, 0, 0.28)) drop-shadow(0 12px 18px rgba(0, 0, 0, 0.45));
+  }
+  .logo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.85) 50%, transparent 65%)
+      no-repeat;
+    background-size: 250% 100%;
+    background-position: 150% 0;
+    -webkit-mask: url(/butterfly_santa_email.png) center/contain no-repeat;
+    mask: url(/butterfly_santa_email.png) center/contain no-repeat;
+    mix-blend-mode: overlay;
+    animation: sheen 4.8s ease-in-out 2s infinite;
+  }
+
+  /* kicker rules either side */
+  .kicker {
+    text-shadow: 0 0 16px rgba(232, 33, 46, 0.45);
+  }
+  .kicker::before,
+  .kicker::after {
+    content: "";
+    display: inline-block;
+    width: clamp(12px, 4vw, 32px);
+    height: 1px;
+    vertical-align: middle;
+    margin: 0 8px 3px;
+    background: currentColor;
+    opacity: 0.6;
+  }
+
+  /* neon sign */
+  .neon::before {
+    /* glow spilling onto the wall behind the tubes */
+    content: "";
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    top: 6%;
+    bottom: 6%;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255, 240, 0, 0.16), rgba(255, 240, 0, 0));
+    filter: blur(8px);
+  }
+  .neon-y {
+    display: block;
+    color: #fff89a;
+    -webkit-text-stroke: 1.5px #fffde6;
+    text-shadow: 0 0 2px rgba(255, 250, 200, 0.9), 0 0 6px rgba(255, 240, 0, 0.9),
+      0 0 14px rgba(255, 240, 0, 0.6), 0 0 30px rgba(255, 226, 0, 0.38), 0 0 60px rgba(255, 200, 0, 0.22);
+  }
+  .neon-w {
+    display: block;
+    color: #ffe9ea;
+    -webkit-text-stroke: 1.5px #fff;
+    text-shadow: 0 0 2px rgba(255, 255, 255, 0.9), 0 0 6px rgba(255, 110, 120, 0.85),
+      0 0 16px rgba(232, 33, 46, 0.7), 0 0 34px rgba(232, 33, 46, 0.45), 0 0 64px rgba(232, 33, 46, 0.3);
+  }
+  .lit .neon-y,
+  .lit .neon-w {
+    animation: poweron 1.4s steps(1, end) 0.25s both;
+  }
+  .lit .neon-w {
+    animation-delay: 0.45s;
+  }
+  .neon-flick {
+    display: inline;
+    animation: buzz 7s linear 3s infinite;
+  }
+
+  /* countdown divider through each flap */
+  .flap::after {
+    content: "";
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    top: 36px;
+    height: 1px;
+    background: rgba(0, 0, 0, 0.35);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+
+  /* ADMIT ONE pass with punched notches */
+  .pass {
+    --notch: radial-gradient(circle at 0 44px, transparent 11px, #000 11.5px) left/51% 100% no-repeat,
+      radial-gradient(circle at 100% 44px, transparent 11px, #000 11.5px) right/51% 100% no-repeat;
+    -webkit-mask: var(--notch);
+    mask: var(--notch);
+    background:
+      linear-gradient(180deg, rgba(255, 240, 0, 0.09), rgba(255, 240, 0, 0) 40%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015));
+    box-shadow: inset 0 1px 0 rgba(255, 240, 0, 0.25), inset 0 0 0 1px rgba(255, 240, 0, 0.28),
+      0 8px 24px -8px rgba(0, 0, 0, 0.6);
+  }
+  .pcell + .pcell {
+    box-shadow: -1px 0 0 rgba(255, 255, 255, 0.07);
+  }
+  .orb-icon {
+    filter: drop-shadow(0 0 4px rgba(255, 240, 0, 0.5));
+  }
+
+  /* Secret Santa gift card */
+  .santa {
+    background:
+      radial-gradient(120% 80% at 0% 0%, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 50%),
+      linear-gradient(160deg, #f23442 0%, var(--color-red) 45%, #b8111c 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 0 40px rgba(120, 0, 10, 0.35),
+      0 24px 48px -16px rgba(232, 33, 46, 0.55), 0 8px 16px -8px rgba(0, 0, 0, 0.5);
+  }
+  .santa::before {
+    /* gift-wrap ribbon */
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 48px;
+    width: 24px;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0),
+      rgba(255, 255, 255, 0.1) 25%,
+      rgba(255, 255, 255, 0.16) 50%,
+      rgba(255, 255, 255, 0.1) 75%,
+      rgba(255, 255, 255, 0)
+    );
+    box-shadow: -1px 0 0 rgba(120, 0, 10, 0.18), 1px 0 0 rgba(120, 0, 10, 0.18);
+  }
+  .santa > * {
+    position: relative;
+  }
+  .santa-title {
+    text-shadow: 0 2px 0 rgba(120, 0, 10, 0.35);
+  }
+
+  /* Add-to-calendar button */
+  .cta {
+    background: linear-gradient(180deg, #fff85c 0%, var(--color-yellow) 45%, #edd600 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), inset 0 -3px 0 rgba(150, 110, 0, 0.25),
+      0 0 0 1px rgba(255, 240, 0, 0.5), 0 12px 32px -8px rgba(255, 240, 0, 0.45);
+    transition:
+      transform 0.25s var(--ease-brand),
+      box-shadow 0.25s var(--ease-brand);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cta:hover {
+    transform: translateY(-2px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), inset 0 -3px 0 rgba(150, 110, 0, 0.25),
+      0 0 0 1px rgba(255, 240, 0, 0.6), 0 18px 40px -8px rgba(255, 240, 0, 0.6);
+  }
+  .cta:active {
+    transform: translateY(1px) scale(0.99);
+  }
+  .cta:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
+  }
+
+  /* staggered reveal, top to bottom */
+  .stagger > * {
+    animation: rise 0.8s var(--ease-brand) both;
+    animation-delay: calc(var(--i, 0) * 90ms + 120ms);
+  }
+  .stagger > :nth-child(1) { --i: 0; }
+  .stagger > :nth-child(2) { --i: 1; }
+  .stagger > :nth-child(3) { --i: 2; }
+  .stagger > :nth-child(4) { --i: 3; }
+  .stagger > :nth-child(5) { --i: 4; }
+  .stagger > :nth-child(6) { --i: 5; }
+  .stagger > :nth-child(7) { --i: 6; }
+  .stagger > :nth-child(8) { --i: 7; }
+  .stagger > :nth-child(9) { --i: 8; }
+  .stagger > :nth-child(10) { --i: 9; }
+  .stagger > :nth-child(11) { --i: 10; }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1.2deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(1.2deg);
+  }
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes glint {
+  0% {
+    transform: translateX(0) skewX(-12deg);
+  }
+  45%,
+  100% {
+    transform: translateX(420%) skewX(-12deg);
+  }
+}
+@keyframes sheen {
+  0% {
+    background-position: 150% 0;
+  }
+  55%,
+  100% {
+    background-position: -60% 0;
+  }
+}
+@keyframes poweron {
+  0% { opacity: 0.25; }
+  8% { opacity: 1; }
+  12% { opacity: 0.3; }
+  22% { opacity: 1; }
+  26% { opacity: 0.5; }
+  34%,
+  100% { opacity: 1; }
+}
+@keyframes buzz {
+  0%,
+  91%,
+  93%,
+  96%,
+  100% { opacity: 1; }
+  92%,
+  95% { opacity: 0.35; }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ───────── One-screen landing before the scratch ───────── */
+html.locked,
+html.locked body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+/* tight margins while locked, so the card can scale up as large as possible */
+html.locked main {
+  padding-top: 12px;
+  padding-bottom: 8px;
+}
+html.locked #foot {
+  padding-top: 10px;
+}
+main {
+  transition: padding 0.6s var(--ease-brand);
+}
+#foot {
+  transition: padding 0.6s var(--ease-brand);
+}
+.fit-stage {
+  transform: scale(var(--fit, 1));
+  transform-origin: top center;
+  /* give back the layout space the scale-down removed, so the hint sits right under the card */
+  margin-bottom: calc((var(--fit, 1) - 1) * var(--stage-h, 0px));
+  transition:
+    border-radius 0.6s var(--ease-brand),
+    transform 0.6s var(--ease-brand),
+    margin-bottom 0.6s var(--ease-brand);
+}
+
+/* ───────── CSS stand-in for the canvas foil (first paint only) ───────── */
+.foil-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  container-type: inline-size;
+  pointer-events: none;
+  background:
+    radial-gradient(55% 40% at 25% 18%, rgba(255, 253, 225, 0.55), rgba(255, 253, 225, 0) 100%),
+    radial-gradient(50% 45% at 80% 62%, rgba(255, 253, 225, 0.5), rgba(255, 253, 225, 0) 100%),
+    linear-gradient(
+      124deg,
+      #b88700 0%,
+      #e9bc10 16%,
+      #fff7b8 30%,
+      #ffe600 40%,
+      #c99700 55%,
+      #f5d21a 68%,
+      #fff000 78%,
+      #fffbd8 86%,
+      #b98a00 100%
+    );
+}
+.foil-fallback::before {
+  /* scratch-card frame */
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 240, 0.6);
+  box-shadow: -1px -1px 0 rgba(120, 80, 0, 0.35);
+}
+.foil-fallback::after {
+  /* edge vignette, like the canvas multiply pass */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(closest-corner at 50% 45%, rgba(170, 120, 20, 0) 40%, rgba(170, 120, 20, 0.45) 140%);
+}
+.foil-fallback-plate {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: calc(47% - 78px);
+  width: min(100% - 48px, 340px);
+  height: 190px;
+  transform: translateX(-50%);
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 240, 0.5);
+  background: linear-gradient(180deg, rgba(255, 255, 235, 0.28), rgba(150, 100, 0, 0.12));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.foil-fallback-title {
+  margin-top: calc(78px - min(64px, 16cqw) * 0.98);
+  font-size: min(64px, 16cqw);
+  line-height: 1;
+  letter-spacing: 1px;
+  color: #12101f;
+  text-shadow: 0 1.5px 0 rgba(255, 255, 240, 0.75);
+}
+.foil-fallback-sub {
+  margin-top: 14px;
+  font-size: min(15px, 4cqw);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.5px;
+  color: rgba(18, 16, 31, 0.78);
+}
+.foil-fallback-dot {
+  /* touch indicator: centred 156px below the plate top, as on the canvas */
+  position: absolute;
+  left: 50%;
+  top: 134px;
+  width: 44px;
+  height: 44px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border: 1.5px solid rgba(18, 16, 31, 0.35);
+  background: radial-gradient(
+    circle,
+    #12101f 0 5px,
+    transparent 5.5px 11.5px,
+    rgba(18, 16, 31, 0.6) 12px 14px,
+    transparent 14.5px
+  );
+}
+.foil-fallback-dot::before,
+.foil-fallback-dot::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 2px;
+  margin-top: -1px;
+  border-radius: 1px;
+  background: rgba(18, 16, 31, 0.55);
+}
+.foil-fallback-dot::before {
+  right: calc(100% + 9px);
+}
+.foil-fallback-dot::after {
+  left: calc(100% + 9px);
+}
+[data-foil="ready"] > .foil-fallback {
+  display: none;
 }
