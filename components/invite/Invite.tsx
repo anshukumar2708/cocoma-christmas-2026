@@ -3,9 +3,12 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { fitStage } from "@/lib/fit";
 import { burstConfetti, clearedRatio, paintFoil, startSnow, type FoilFonts } from "@/lib/foil";
+import { createJingle, type Jingle } from "@/lib/jingle";
+import { MusicToggle } from "./MusicToggle";
 
 const REVEAL_AT = 0.34;
 const BRUSH = 58;
+const MUTE_KEY = "cocoma-music-muted";
 
 function readFonts(): FoilFonts {
   const css = getComputedStyle(document.documentElement);
@@ -30,13 +33,42 @@ export default function Invite({ stage, rest }: InviteProps) {
   const foilRef = useRef<HTMLCanvasElement>(null);
   const snowRef = useRef<HTMLCanvasElement>(null);
   const revealedRef = useRef(false);
+  const audioRef = useRef<Jingle | null>(null);
+  const [musicOn, setMusicOn] = useState(true);
+
+  const getAudio = useCallback(() => (audioRef.current ??= createJingle()), []);
 
   const reveal = useCallback(() => {
     if (revealedRef.current) return;
     revealedRef.current = true;
     setRevealed(true);
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) burstConfetti();
-  }, []);
+
+    // Jingle Bells starts by itself on the reveal (the scratch already unlocked audio),
+    // unless the visitor muted it on an earlier visit.
+    let muted = false;
+    try {
+      muted = localStorage.getItem(MUTE_KEY) === "1";
+    } catch {}
+    const audio = getAudio();
+    audio.setMuted(muted);
+    audio.start();
+    setMusicOn(!muted);
+  }, [getAudio]);
+
+  const toggleMusic = useCallback(() => {
+    const on = !musicOn;
+    setMusicOn(on);
+    const audio = getAudio();
+    audio.start();
+    audio.setMuted(!on);
+    try {
+      localStorage.setItem(MUTE_KEY, on ? "0" : "1");
+    } catch {}
+  }, [musicOn, getAudio]);
+
+  // Release the audio engine when leaving the page.
+  useEffect(() => () => audioRef.current?.dispose(), []);
 
   // Gold foil: paint, keep it sized to the stage, and rub it away.
   useEffect(() => {
@@ -171,6 +203,8 @@ export default function Invite({ stage, rest }: InviteProps) {
         }`}
       />
 
+      {revealed && <MusicToggle on={musicOn} onToggle={toggleMusic} />}
+
       <main className="relative z-2 mx-auto max-w-[600px] px-4 pt-6 pb-20 sm:pt-16">
         <article aria-label="Invitation to Santa's After Hours">
           <div
@@ -194,6 +228,8 @@ export default function Invite({ stage, rest }: InviteProps) {
 
             <canvas
               ref={foilRef}
+              // first touch of the foil counts as the gesture that lets music play on reveal
+              onPointerDown={() => getAudio().unlock()}
               role="img"
               aria-label="Gold scratch panel. Rub here: your invite is underneath."
               className={`absolute inset-0 z-5 block size-full! touch-none transition-opacity duration-900 ease-[ease] ${

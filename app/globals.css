@@ -439,10 +439,10 @@ html.locked main {
 html.locked #foot {
   padding-top: 10px;
 }
-main {
-  transition: padding 0.6s var(--ease-brand);
-}
-#foot {
+/* animate the spacing only when unlocking; locking must be instant so fitStage()
+   never measures a half-transitioned padding */
+html:not(.locked) main,
+html:not(.locked) #foot {
   transition: padding 0.6s var(--ease-brand);
 }
 .fit-stage {
@@ -563,4 +563,50 @@ main {
 }
 [data-foil="ready"] > .foil-fallback {
   display: none;
+}
+
+/* ───────── Music mute / unmute button ───────── */
+.music-btn {
+  bottom: max(16px, env(safe-area-inset-bottom));
+  background:
+    radial-gradient(circle at 50% 30%, rgba(255, 240, 0, 0.18), rgba(255, 240, 0, 0.03) 70%),
+    rgba(18, 16, 31, 0.82);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: inset 0 0 0 1px rgba(255, 240, 0, 0.3), 0 0 18px -4px rgba(255, 240, 0, 0.4),
+    0 8px 24px -8px rgba(0, 0, 0, 0.7);
+  -webkit-tap-highlight-color: transparent;
+  animation: rise 0.8s var(--ease-brand) 0.9s both;
+  transition: transform 0.25s var(--ease-brand), box-shadow 0.25s var(--ease-brand);
+}
+.music-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: inset 0 0 0 1px rgba(255, 240, 0, 0.45), 0 0 24px -2px rgba(255, 240, 0, 0.55),
+    0 12px 28px -8px rgba(0, 0, 0, 0.7);
+}
+.music-btn:active {
+  transform: scale(0.95);
+}
+.music-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+.music-btn.is-on::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(255, 240, 0, 0.55);
+  animation: music-pulse 2.2s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes music-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
 }
